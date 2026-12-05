@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Shopkeeper &amp; Machine Registration - MeasureGuard</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #f4f6f8; padding: 30px; }
+        .container { max-width: 680px; margin: auto; background: #fff; padding: 28px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.08); }
+        h1 { color: #173b66; margin-top: 0; }
+        h3 { color: #173b66; border-bottom: 1px solid #e5e7eb; padding-bottom: 6px; margin-top: 24px; }
+        label { display: block; margin-top: 12px; font-weight: bold; font-size: 14px; }
+        input, textarea { width: 100%; padding: 9px; margin-top: 4px; border: 1px solid #cbd5e1; border-radius: 5px; box-sizing: border-box; }
+        .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .btn { margin-top: 20px; padding: 11px 18px; background: #173b66; color: #fff; border: none; border-radius: 6px; cursor: pointer; font-size: 15px; }
+        .btn-secondary { background: #0f766e; margin-top: 10px; font-size: 13px; padding: 8px 12px; }
+        .error { color: #dc2626; font-size: 13px; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>Register Shop &amp; Weighing Machine</h1>
+    <p><a th:href="@{/}">← Back to Home</a></p>
+
+    <p th:if="${errorMessage}" th:text="${errorMessage}" class="error"></p>
+
+    <form th:action="@{/register}" th:object="${registrationForm}" method="post">
+
+        <h3>1. Shopkeeper Details</h3>
+        <label>Shopkeeper Name</label>
+        <input type="text" th:field="*{ownerName}" required>
+        <div class="error" th:errors="*{ownerName}"></div>
+
+        <div class="row">
+            <div>
+                <label>Email</label>
+                <input type="email" th:field="*{email}" required>
+                <div class="error" th:errors="*{email}"></div>
+            </div>
+            <div>
+                <label>Mobile Number</label>
+                <input type="text" th:field="*{phone}" required>
+                <div class="error" th:errors="*{phone}"></div>
+            </div>
+        </div>
+
+        <label>Password (min 6 characters)</label>
+        <input type="password" th:field="*{password}" required>
+        <div class="error" th:errors="*{password}"></div>
+
+        <h3>2. Shop Details</h3>
+        <label>Shop Name</label>
+        <input type="text" th:field="*{shopName}" required>
+
+        <label>Shop Address</label>
+        <input type="text" th:field="*{address}" required>
+
+        <div class="row">
+            <div>
+                <label>District / City</label>
+                <input type="text" th:field="*{district}" required>
+            </div>
+            <div>
+                <label>State</label>
+                <input type="text" th:field="*{state}" required>
+            </div>
+        </div>
+
+        <button type="button" class="btn btn-secondary" onclick="captureLocation()">
+            Capture Shop GPS Location (Recommended)
+        </button>
+        <span id="gpsStatus" style="font-size: 13px; margin-left: 8px; color: #374151;"></span>
+
+        <div class="row">
+            <div>
+                <label>Shop Latitude</label>
+                <input type="number" step="any" id="latitude" th:field="*{latitude}" placeholder="Auto-filled or optional">
+            </div>
+            <div>
+                <label>Shop Longitude</label>
+                <input type="number" step="any" id="longitude" th:field="*{longitude}" placeholder="Auto-filled or optional">
+            </div>
+        </div>
+
+        <h3>3. Weighing Machine Details</h3>
+        <div class="row">
+            <div>
+                <label>Machine Type</label>
+                <input type="text" th:field="*{machineType}" placeholder="e.g. Digital Platform Scale" required>
+            </div>
+            <div>
+                <label>Company / Manufacturer</label>
+                <input type="text" th:field="*{manufacturer}" required>
+            </div>
+        </div>
+
+        <div class="row">
+            <div>
+                <label>Machine Serial Number</label>
+                <input type="text" th:field="*{serialNumber}" required>
+            </div>
+            <div>
+                <label>Purchase Date</label>
+                <input type="date" th:field="*{purchaseDate}">
+            </div>
+        </div>
+
+        <label>Purchase Details (Dealer / Invoice No.)</label>
+        <input type="text" th:field="*{purchaseDetails}" placeholder="e.g. Invoice #INV-204 from ABC Scales">
+
+        <button type="submit" class="btn">Submit Machine Registration</button>
+    </form>
+</div>
+
+<script>
+    function captureLocation() {
+        const status = document.getElementById("gpsStatus");
+        if (!navigator.geolocation) {
+            status.textContent = "Geolocation not supported by browser.";
+            return;
+        }
+        status.textContent = "Fetching location...";
+        navigator.geolocation.getCurrentPosition(
+            pos => {
+                document.getElementById("latitude").value = pos.coords.latitude.toFixed(6);
+                document.getElementById("longitude").value = pos.coords.longitude.toFixed(6);
+                status.textContent = "Location captured!";
+            },
+            err => {
+                status.textContent = "Could not get GPS (" + err.message + "). You can enter it manually or leave blank.";
+            }
+        );
+    }
+</script>
+</body>
+</html>

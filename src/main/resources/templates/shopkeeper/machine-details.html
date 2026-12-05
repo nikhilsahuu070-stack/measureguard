@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Instrument Details - MeasureGuard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<nav class="navbar">
+    <a class="navbar-brand" th:href="@{/shopkeeper/dashboard}"><i class="fa-solid fa-scale-balanced"></i> MeasureGuard | Instrument</a>
+    <div class="navbar-actions">
+        <a class="btn btn-outline btn-sm" th:href="@{/shopkeeper/dashboard}">← Dashboard</a>
+    </div>
+</nav>
+
+<main class="container">
+    <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+
+    <div class="grid-2" style="align-items:start;">
+        <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+                <h2 style="margin:0;" th:text="${machine.machineCode}"></h2>
+                <span class="badge" th:text="${machine.status}"></span>
+            </div>
+            <hr style="border:none;border-top:1px solid var(--border);margin:14px 0;">
+            <p><strong>Shop:</strong> <span th:text="${machine.shop.shopName + ' (' + machine.shop.district + ')'}"></span></p>
+            <p><strong>Type:</strong> <span th:text="${machine.machineType}"></span></p>
+            <p><strong>Manufacturer / Model:</strong> <span th:text="${machine.manufacturer + ' / ' + machine.model}"></span></p>
+            <p><strong>Serial Number:</strong> <span th:text="${machine.serialNumber}"></span></p>
+            <p><strong>Capacity:</strong> <span th:text="${machine.capacity}"></span> |
+                <strong>Accuracy:</strong> <span th:text="${machine.accuracyDivision}"></span></p>
+            <p><strong>Registered On:</strong> <span th:text="${machine.registrationDate}"></span></p>
+            <p><strong>Trust Score:</strong> <span th:text="${machine.trustScore}"></span>/100</p>
+
+            <p th:if="${machine.latitude != null and machine.longitude != null}">
+                <strong>Location:</strong>
+                <span th:text="${machine.latitude + ', ' + machine.longitude}"></span> —
+                <a th:href="'https://www.openstreetmap.org/?mlat=' + ${machine.latitude} + '&mlon=' + ${machine.longitude} + '#map=17/' + ${machine.latitude} + '/' + ${machine.longitude}"
+                   target="_blank">Open on Map →</a>
+            </p>
+
+            <div th:if="${machine.photoPath != null}" style="margin-top:14px;">
+                <strong>Instrument Photo:</strong><br>
+                <img th:src="@{${machine.photoPath}}" alt="Instrument Photo" style="max-width:100%;max-height:240px;border-radius:8px;margin-top:6px;border:1px solid var(--border);">
+            </div>
+        </div>
+
+        <div class="card" style="text-align:center;">
+            <h3>Instrument QR Code</h3>
+            <img th:src="@{/public/qr/machine/{code}(code=${machine.machineCode})}" alt="QR Code" style="width:210px;height:210px;">
+            <p style="font-size:12px;color:var(--muted);">Links directly to:<br>
+                <code th:text="'/verify/machine/' + ${machine.machineCode}"></code></p>
+            <a class="btn btn-accent btn-sm" th:href="@{/verify/machine/{code}(code=${machine.machineCode})}" target="_blank">
+                Open Public Verification Page
+            </a>
+        </div>
+    </div>
+</main>
+</body>
+</html>

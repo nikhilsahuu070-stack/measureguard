@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register Instrument - MeasureGuard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<nav class="navbar">
+    <a class="navbar-brand" th:href="@{/shopkeeper/dashboard}"><i class="fa-solid fa-scale-balanced"></i> MeasureGuard | Shopkeeper</a>
+    <div class="navbar-actions">
+        <a class="btn btn-outline btn-sm" th:href="@{/shopkeeper/dashboard}">← Dashboard</a>
+    </div>
+</nav>
+
+<main class="container" style="max-width:720px;">
+    <div class="card">
+        <h2>Register Weighing / Measuring Instrument</h2>
+        <div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}"></div>
+
+        <form th:action="@{/shopkeeper/machines/register}" th:object="${machineForm}" method="post" enctype="multipart/form-data">
+            <label for="shopId">Select Shop</label>
+            <select id="shopId" th:field="*{shopId}" required>
+                <option value="">-- Select Shop --</option>
+                <option th:each="shop : ${shops}" th:value="${shop.id}" th:text="${shop.shopName + ' (' + shop.district + ')'}"></option>
+            </select>
+            <div style="color:#b91c1c;font-size:12px;" th:errors="*{shopId}"></div>
+
+            <div class="form-row">
+                <div>
+                    <label>Instrument Type</label>
+                    <input type="text" th:field="*{machineType}" placeholder="e.g. Digital Platform Scale" required>
+                </div>
+                <div>
+                    <label>Manufacturer / Brand</label>
+                    <input type="text" th:field="*{manufacturer}" required>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div>
+                    <label>Model</label>
+                    <input type="text" th:field="*{model}" placeholder="e.g. EX-30" required>
+                </div>
+                <div>
+                    <label>Serial Number</label>
+                    <input type="text" th:field="*{serialNumber}" required>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div>
+                    <label>Capacity</label>
+                    <input type="text" th:field="*{capacity}" placeholder="e.g. 30 kg" required>
+                </div>
+                <div>
+                    <label>Accuracy / Division</label>
+                    <input type="text" th:field="*{accuracyDivision}" placeholder="e.g. 5 g (Class III)" required>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div>
+                    <label>Purchase Date</label>
+                    <input type="date" th:field="*{purchaseDate}">
+                </div>
+                <div>
+                    <label>Purchase Details</label>
+                    <input type="text" th:field="*{purchaseDetails}" placeholder="Invoice / Dealer (optional)">
+                </div>
+            </div>
+
+            <label>Instrument Photograph (JPG, PNG, WEBP)</label>
+            <input type="file" name="photo" accept="image/jpeg,image/png,image/webp" onchange="previewImage(this,'photoPreview')">
+            <img id="photoPreview" alt="Preview" style="display:none;max-width:220px;margin-top:10px;border-radius:8px;border:1px solid var(--border);">
+
+            <div style="margin-top:14px;">
+                <button type="button" class="btn btn-accent btn-sm" onclick="fillGpsFields('lat','lon','gpsMsg')">
+                    <i class="fa-solid fa-location-crosshairs"></i> Capture Instrument GPS
+                </button>
+                <span id="gpsMsg" style="font-size:13px;color:var(--muted);margin-left:8px;"></span>
+            </div>
+
+            <div class="form-row">
+                <div>
+                    <label>Latitude (Optional)</label>
+                    <input type="number" step="any" id="lat" th:field="*{latitude}">
+                </div>
+                <div>
+                    <label>Longitude (Optional)</label>
+                    <input type="number" step="any" id="lon" th:field="*{longitude}">
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-block">Register Instrument</button>
+        </form>
+    </div>
+</main>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

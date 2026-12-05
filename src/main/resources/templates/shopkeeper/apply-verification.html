@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Apply for Verification - MeasureGuard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<nav class="navbar">
+    <a class="navbar-brand" th:href="@{/shopkeeper/dashboard}"><i class="fa-solid fa-scale-balanced"></i> MeasureGuard | Verification</a>
+    <div class="navbar-actions">
+        <a class="btn btn-outline btn-sm" th:href="@{/shopkeeper/dashboard}">← Dashboard</a>
+    </div>
+</nav>
+<main class="container" style="max-width:640px;">
+    <div class="card">
+        <h2>Submit Verification Application</h2>
+        <div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}"></div>
+
+        <form th:action="@{/shopkeeper/applications/new}" method="post" enctype="multipart/form-data">
+            <label for="machineId">Select Instrument</label>
+            <select id="machineId" name="machineId" required>
+                <option value="">-- Select Instrument --</option>
+                <option th:each="m : ${machines}" th:value="${m.id}"
+                        th:selected="${selectedMachineId != null and m.id == selectedMachineId}"
+                        th:text="${m.machineCode + ' - ' + m.machineType + ' (' + m.shop.shopName + ')'}"></option>
+            </select>
+
+            <label for="verificationType">Verification Type</label>
+            <select id="verificationType" name="verificationType" required>
+                <option th:each="t : ${verificationTypes}" th:value="${t}" th:text="${t}"></option>
+            </select>
+
+            <label for="preferredDate">Preferred Verification Date</label>
+            <input id="preferredDate" type="date" name="preferredDate">
+
+            <label>Supporting Document (PDF / Image)</label>
+            <input type="file" name="document" accept=".pdf,image/jpeg,image/png,image/webp">
+
+            <label>Ownership / Purchase Proof (PDF / Image)</label>
+            <input type="file" name="ownershipProof" accept=".pdf,image/jpeg,image/png,image/webp">
+
+            <button type="submit" class="btn btn-block">Submit Application</button>
+        </form>
+    </div>
+</main>
+</body>
+</html>

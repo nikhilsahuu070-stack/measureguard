@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Field Inspection Form - MeasureGuard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<nav class="navbar">
+    <a class="navbar-brand" th:href="@{${backUrl}}"><i class="fa-solid fa-clipboard-check"></i> MeasureGuard | Inspection</a>
+    <div class="navbar-actions">
+        <a class="btn btn-outline btn-sm" th:href="@{${backUrl}}">← Dashboard</a>
+    </div>
+</nav>
+
+<main class="container" style="max-width:780px;">
+    <div class="card">
+        <h1>Field Verification &amp; Inspection</h1>
+        <div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}"></div>
+
+        <div style="background:#f8fafc;border:1px solid var(--border);padding:14px;border-radius:8px;margin-bottom:18px;font-size:14px;">
+            <p style="margin:4px 0;"><strong>Shop:</strong> <span th:text="${inspection.machine.shop.shopName + ' (' + inspection.machine.shop.address + ')'}"></span></p>
+            <p style="margin:4px 0;"><strong>Machine ID:</strong> <span th:text="${inspection.machine.machineCode}"></span> |
+                <strong>Serial No:</strong> <span th:text="${inspection.machine.serialNumber}"></span></p>
+            <p style="margin:4px 0;"><strong>Type / Brand:</strong> <span th:text="${inspection.machine.machineType + ' — ' + inspection.machine.manufacturer}"></span></p>
+            <p style="margin:4px 0;" th:if="${visit != null}">
+                <strong>Visit Started:</strong> <span th:text="${visit.startTime}"></span> |
+                <strong>GPS:</strong> <span th:text="${visit.visitLatitude != null ? visit.visitLatitude + ', ' + visit.visitLongitude : 'Not captured'}"></span>
+            </p>
+        </div>
+
+        <form th:action="@{${submitUrl}}" method="post" enctype="multipart/form-data">
+            <h3>1. Inspection Checklist</h3>
+            <div th:each="item : ${checklistItems}" style="margin:8px 0;">
+                <label style="display:flex;align-items:center;gap:8px;font-weight:400;margin:0;">
+                    <input type="checkbox" name="checkedItems" th:value="${item.itemTitle}" checked style="width:auto;margin:0;">
+                    <span th:text="${item.itemTitle}"></span>
+                </label>
+            </div>
+
+            <h3 style="margin-top:22px;">2. Instrument Reading Verification</h3>
+            <div class="form-row">
+                <div>
+                    <label>Reference Weight (kg)</label>
+                    <input type="number" step="0.001" id="refVal" name="testWeight" placeholder="5.000" oninput="calcError()" required>
+                </div>
+                <div>
+                    <label>Measured Weight (kg)</label>
+                    <input type="number" step="0.001" id="obsVal" name="observedWeight" placeholder="5.002" oninput="calcError()" required>
+                </div>
+            </div>
+            <label>Allowed Error Limit (+/- kg)</label>
+            <input type="number" step="0.001" id="allowedVal" name="allowedError" value="0.010" oninput="calcError()" required>
+            <div id="errorPreview" class="alert" style="background:#eff6ff;color:var(--navy);margin-top:12px;">
+                Enter reference and measured values to calculate error.
+            </div>
+
+            <h3 style="margin-top:22px;">3. Final Decision &amp; Evidence</h3>
+            <div class="form-row">
+                <div>
+                    <label>Stamp Number (if verified)</label>
+                    <input type="text" name="stampNumber" placeholder="e.g. LMO-2026-045">
+                </div>
+                <div>
+                    <label>Verification Result</label>
+                    <select name="result" required>
+                        <option value="">-- Select Result --</option>
+                        <option value="PASS">PASSED (Machine is Correct)</option>
+                        <option value="FAIL">FAILED (Machine is Incorrect)</option>
+                    </select>
+                </div>
+            </div>
+
+            <label>Inspection Photograph (JPG, PNG, WEBP)</label>
+            <input type="file" name="photo" accept="image/jpeg,image/png,image/webp" onchange="previewImage(this,'inspPreview')">
+            <img id="inspPreview" alt="Preview" style="display:none;max-width:220px;margin-top:10px;border-radius:8px;border:1px solid var(--border);">
+
+            <label>Officer Remarks (Required if FAILED)</label>
+            <textarea name="remarks" rows="3" placeholder="Enter findings or defect details..."></textarea>
+
+            <button type="submit" class="btn btn-block">Complete Inspection &amp; Save</button>
+        </form>
+    </div>
+</main>
+<script th:src="@{/js/app.js}"></script>
+<script>
+    function calcError() {
+        const r = parseFloat(document.getElementById("refVal").value);
+        const o = parseFloat(document.getElementById("obsVal").value);
+        const a = parseFloat(document.getElementById("allowedVal").value);
+        const box = document.getElementById("errorPreview");
+        if (isNaN(r) || isNaN(o)) return;
+        const err = o - r;
+        const absErr = Math.abs(err);
+        const ok = isNaN(a) ? true : absErr <= a;
+        box.innerHTML = "<strong>Error:</strong> " + err.toFixed(3) + " kg | "
+            + "<strong>Absolute Error:</strong> " + absErr.toFixed(3) + " kg — "
+            + (ok ? "<span style='color:#15803d;font-weight:bold;'>WITHIN ALLOWED LIMIT</span>"
+                : "<span style='color:#b91c1c;font-weight:bold;'>EXCEEDS ALLOWED LIMIT</span>");
+    }
+</script>
+</body>
+</html>

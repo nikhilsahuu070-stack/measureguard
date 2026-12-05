@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Citizen Reports - MeasureGuard</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<nav class="navbar">
+    <a class="navbar-brand" th:href="@{/admin/dashboard}">MeasureGuard Admin</a>
+    <div class="navbar-actions">
+        <a class="btn btn-accent btn-sm" th:href="@{/admin/dashboard}">Dashboard</a>
+    </div>
+</nav>
+<div class="container">
+    <div class="card">
+        <h2>Citizen Reports &amp; Trust Review</h2>
+        <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+        <p th:if="${#lists.isEmpty(reports)}">No citizen reports submitted yet.</p>
+        <div class="table-wrap" th:if="${!#lists.isEmpty(reports)}">
+            <table>
+                <thead>
+                <tr>
+                    <th>Machine</th>
+                    <th>Shop</th>
+                    <th>Trust Score</th>
+                    <th>Reporter &amp; Issue</th>
+                    <th>Status</th>
+                    <th>Admin Action</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="r : ${reports}">
+                    <td><strong th:text="${r.machine.machineCode}"></strong></td>
+                    <td th:text="${r.machine.shop.shopName}"></td>
+                    <td th:text="${r.machine.trustScore + '/100'}"></td>
+                    <td>
+                        <strong th:text="${r.reporterName}"></strong><br>
+                        <span th:text="${r.description}"></span>
+                    </td>
+                    <td><span class="badge" th:text="${r.status}"></span></td>
+                    <td>
+                        <form th:action="@{/admin/reports/{id}/review(id=${r.id})}" method="post">
+                            <select name="status" style="margin-bottom:6px;">
+                                <option th:each="s : ${reportStatuses}" th:value="${s}" th:text="${s}" th:selected="${s == r.status}"></option>
+                            </select>
+                            <input type="text" name="adminNotes" th:value="${r.adminNotes}" placeholder="Review notes...">
+                            <button type="submit" class="btn btn-sm" style="margin-top:6px;">Update</button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+</body>
+</html>

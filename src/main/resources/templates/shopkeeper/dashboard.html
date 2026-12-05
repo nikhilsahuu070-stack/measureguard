@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shopkeeper Dashboard - MeasureGuard</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<nav class="navbar">
+    <a class="navbar-brand" th:href="@{/}">MeasureGuard</a>
+    <div class="navbar-actions">
+        <span style="font-size:13px;opacity:0.9;" th:text="${currentUser.name}"></span>
+        <a class="btn btn-accent btn-sm" th:href="@{/shopkeeper/machines/register}">+ Instrument</a>
+        <a class="btn btn-sm" th:href="@{/shopkeeper/applications/new}">+ Apply Verification</a>
+        <form th:action="@{/logout}" method="post" style="margin:0;">
+            <button type="submit" class="btn btn-secondary btn-sm">Logout</button>
+        </form>
+    </div>
+</nav>
+
+<div class="container">
+    <div th:if="${successMessage}" th:text="${successMessage}" class="alert alert-success"></div>
+    <div th:if="${errorMessage}" th:text="${errorMessage}" class="alert alert-danger"></div>
+
+    <div class="stats-grid">
+        <div class="stat-card"><h2 th:text="${totalMachines}">0</h2><p>Registered Instruments</p></div>
+        <div class="stat-card"><h2 th:text="${appsInProgress}">0</h2><p>Applications In Progress</p></div>
+        <div class="stat-card"><h2 th:text="${activeCertificates}">0</h2><p>Active Certificates</p></div>
+        <div class="stat-card" style="border-left-color:#d97706;"><h2 th:text="${expiringCertificates}">0</h2><p>Expiring (30 Days)</p></div>
+        <div class="stat-card" style="border-left-color:#b91c1c;"><h2 th:text="${pendingPayments}">0</h2><p>Pending Payments</p></div>
+    </div>
+
+    <div class="card" th:if="${!#lists.isEmpty(notifications)}">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+            <h3 style="margin:0;">Alerts &amp; Expiry Notifications (<span th:text="${unreadCount}">0</span> unread)</h3>
+            <form th:action="@{/shopkeeper/notifications/mark-read}" method="post" style="margin:0;">
+                <button type="submit" class="btn btn-secondary btn-sm">Mark All Read</button>
+            </form>
+        </div>
+        <div style="margin-top:12px;">
+            <div th:each="n : ${notifications}" class="alert"
+                 th:classappend="${n.readStatus ? '' : 'alert-warn'}"
+                 style="border:1px solid #e2e8f0;">
+                <strong th:text="${n.title}"></strong> — <span th:text="${n.message}"></span>
+                <a th:if="${n.linkUrl != null}" th:href="@{${n.linkUrl}}" style="margin-left:8px;font-weight:bold;">Take Action →</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+            <h3 style="margin:0;">Registered Instruments</h3>
+            <input type="text" id="machineSearch" onkeyup="filterTable('machineSearch','machineTable')"
+                   placeholder="Search by ID, serial, or shop..." style="max-width:260px;margin:0;">
+        </div>
+        <p th:if="${#lists.isEmpty(machines)}" style="color:#64748b;">No instruments registered yet.</p>
+        <div class="table-wrap" th:if="${!#lists.isEmpty(machines)}">
+            <table id="machineTable">
+                <thead>
+                <tr>
+                    <th>Machine ID</th>
+                    <th>Shop</th>
+                    <th>Type / Brand</th>
+                    <th>Serial No.</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="m : ${machines}">
+                    <td><strong th:text="${m.machineCode}"></strong></td>
+                    <td th:text="${m.shop.shopName + ' (' + m.shop.district + ')'}"></td>
+                    <td th:text="${m.machineType + ' - ' + m.manufacturer}"></td>
+                    <td th:text="${m.serialNumber}"></td>
+                    <td>
+                        <span class="badge"
+                              th:classappend="${m.status.name() == 'VERIFIED' ? 'badge-ok' : (m.status.name() == 'FAILED' or m.status.name() == 'EXPIRED' or m.status.name() == 'REVOKED' ? 'badge-bad' : 'badge-warn')}"
+                              th:text="${m.status}"></span>
+                    </td>
+                    <td>
+                        <a th:href="@{/shopkeeper/machines/{id}(id=${m.id})}">Details &amp; QR</a> |
+                        <a th:href="@{/verify/machine/{code}(code=${m.machineCode})}">Verify</a>
+                        <span th:if="${m.status.name() == 'EXPIRED' or m.status.name() == 'FAILED'}">
+                            | <a th:href="@{/shopkeeper/applications/new(machineId=${m.id})}" style="color:#b91c1c;font-weight:bold;">Reverify</a>
+                        </span>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="card">
+        <h3>Recent Verification Applications</h3>
+        <p th:if="${#lists.isEmpty(applications)}" style="color:#64748b;">No applications submitted yet.</p>
+        <div class="table-wrap" th:if="${!#lists.isEmpty(applications)}">
+            <table>
+                <thead>
+                <tr>
+                    <th>App No.</th>
+                    <th>Machine</th>
+                    <th>Type</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="a : ${applications}">
+                    <td th:text="${a.applicationNumber}"></td>
+                    <td th:text="${a.machine.machineCode}"></td>
+                    <td th:text="${a.verificationType}"></td>
+                    <td><span class="badge" th:text="${a.status}"></span></td>
+                    <td>
+                        <a class="btn btn-accent btn-sm" th:if="${a.status.name() == 'FEE_PENDING'}"
+                           th:href="@{/shopkeeper/applications/{id}/pay(id=${a.id})}">Pay Fee</a>
+                        <span th:if="${a.status.name() != 'FEE_PENDING'}">—</span>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${roleTitle} + ' - MeasureGuard'">Login - MeasureGuard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <style>
+        .password-wrap { position: relative; }
+        .password-wrap input { padding-right: 44px; }
+        .toggle-pw {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-42%);
+            background: transparent;
+            border: none;
+            color: var(--muted);
+            cursor: pointer;
+            font-size: 15px;
+            padding: 4px 6px;
+        }
+        .role-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: #eff6ff;
+            color: var(--royal);
+            border: 1px solid #bfdbfe;
+            padding: 6px 12px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+            margin-bottom: 14px;
+        }
+    </style>
+</head>
+<body>
+
+<nav class="navbar">
+    <a class="navbar-brand" th:href="@{/}">
+        <i class="fa-solid fa-scale-balanced"></i> MeasureGuard
+    </a>
+    <div class="navbar-actions">
+        <a class="btn btn-outline btn-sm" th:href="@{/role-select}">
+            <i class="fa-solid fa-arrow-left"></i> Role Selection
+        </a>
+    </div>
+</nav>
+
+<main class="auth-split">
+    <aside class="brand-panel">
+        <div>
+            <h2><i class="fa-solid" th:classappend="${roleIcon}"></i> <span th:text="${roleTitle}">MeasureGuard Sign In</span></h2>
+            <p th:text="${roleSubtitle}">Sign in with your registered email and password.</p>
+
+            <div class="qr-illustration">
+                <i class="fa-solid fa-shield-halved"></i>
+                <h4 style="margin:0 0 6px;color:#fff;">Role-Protected Portal</h4>
+                <p style="margin:0;font-size:13px;">Spring Security authenticates your credentials with BCrypt and routes you to your authorized dashboard.</p>
+            </div>
+        </div>
+
+        <div class="security-note">
+            <i class="fa-solid fa-circle-info"></i> Your actual database role determines which dashboard opens after login.
+        </div>
+    </aside>
+
+    <section class="role-panel">
+        <span class="role-pill" th:if="${!#strings.isEmpty(selectedRole)}">
+            <i class="fa-solid" th:classappend="${roleIcon}"></i>
+            Selected Role: <span th:text="${selectedRole}"></span>
+        </span>
+
+        <h1 style="margin:0 0 6px;color:var(--navy);font-size:26px;" th:text="${roleTitle}">Sign In</h1>
+        <p style="margin:0 0 18px;color:var(--muted);font-size:14px;">Enter your registered credentials below.</p>
+
+        <div th:if="${param.error}" class="alert alert-danger">
+            <i class="fa-solid fa-circle-exclamation"></i> Invalid email or password. Please try again.
+        </div>
+        <div th:if="${param.roleMismatch}" class="alert alert-danger">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+            Please enter only <strong th:text="${!#strings.isEmpty(selectedRole) ? selectedRole : 'matching'}"></strong>
+            email and password here, or go back to
+            <a th:href="@{/role-select}" style="color:inherit;font-weight:700;">Role Selection</a>.
+        </div>
+        <div th:if="${param.logout}" class="alert alert-success">
+            <i class="fa-solid fa-circle-check"></i> You have been signed out safely.
+        </div>
+        <div th:if="${successMessage}" th:text="${successMessage}" class="alert alert-success"></div>
+        <div id="clientLoginError" class="alert alert-danger" style="display:none;"></div>
+
+        <form th:action="@{/login}" method="post" onsubmit="return validateLoginForm()">
+            <input type="hidden" name="expectedRole" th:value="${selectedRole}" />
+
+            <label for="loginEmail">Email Address</label>
+            <input id="loginEmail" type="email" name="email" placeholder="you@measureguard.com" required autofocus>
+
+            <label for="loginPassword">Password</label>
+            <div class="password-wrap">
+                <input id="loginPassword" type="password" name="password" placeholder="Enter your password" required>
+                <button type="button" class="toggle-pw" onclick="togglePasswordVisibility('loginPassword','pwEye')"
+                        aria-label="Show or hide password">
+                    <i id="pwEye" class="fa-regular fa-eye"></i>
+                </button>
+            </div>
+
+            <button type="submit" class="btn btn-block">
+                <i class="fa-solid fa-right-to-bracket"></i> Login
+            </button>
+        </form>
+
+        <div style="margin-top:16px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;font-size:13px;">
+            <a th:href="@{/role-select}" style="color:var(--muted);text-decoration:none;">
+                <i class="fa-solid fa-arrow-left"></i> Back to Role Selection
+            </a>
+            <a th:if="${selectedRole == 'SHOPKEEPER' or #strings.isEmpty(selectedRole)}"
+               th:href="@{/register}" style="color:var(--royal);font-weight:600;text-decoration:none;">
+                Register New Business →
+            </a>
+        </div>
+
+        <div style="margin-top:20px;padding:12px;background:#f8fafc;border:1px solid var(--border);border-radius:8px;font-size:12px;color:var(--muted);">
+            <strong>Seeded Test Accounts:</strong><br>
+            Shopkeeper: <code>shopkeeper@measureguard.com</code> / <code>Shop@123</code><br>
+            Admin: <code>admin@measureguard.com</code> / <code>Admin@123</code><br>
+            Inspector: <code>inspector@measureguard.com</code> / <code>Inspector@123</code><br>
+            GATC: <code>gatc@measureguard.com</code> / <code>Gatc@123</code>
+        </div>
+    </section>
+</main>
+
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

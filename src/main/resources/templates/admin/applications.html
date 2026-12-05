@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verification Applications - MeasureGuard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<nav class="navbar">
+    <a class="navbar-brand" th:href="@{/admin/dashboard}"><i class="fa-solid fa-scale-balanced"></i> MeasureGuard | Admin</a>
+    <div class="navbar-actions">
+        <a class="btn btn-outline btn-sm" th:href="@{/admin/dashboard}">← Dashboard</a>
+    </div>
+</nav>
+<main class="container">
+    <div class="card">
+        <h2>Verification Applications (Scrutiny &amp; Allocation)</h2>
+        <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+
+        <form th:action="@{/admin/applications}" method="get" style="display:flex;gap:10px;max-width:380px;margin-bottom:14px;">
+            <select name="status" style="margin:0;">
+                <option value="">-- All Statuses --</option>
+                <option th:each="s : ${statuses}" th:value="${s}" th:text="${s}" th:selected="${s == selectedStatus}"></option>
+            </select>
+            <button type="submit" class="btn btn-sm">Filter</button>
+        </form>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                <tr><th>App No.</th><th>Shopkeeper</th><th>Shop &amp; District</th><th>Machine</th><th>Type</th><th>Status</th><th>Action</th></tr>
+                </thead>
+                <tbody>
+                <tr th:each="a : ${applications}">
+                    <td><strong th:text="${a.applicationNumber}"></strong></td>
+                    <td th:text="${a.applicant.name}"></td>
+                    <td th:text="${a.machine.shop.shopName + ' (' + a.machine.shop.district + ')'}"></td>
+                    <td th:text="${a.machine.machineCode}"></td>
+                    <td th:text="${a.verificationType}"></td>
+                    <td><span class="badge" th:text="${a.status}"></span></td>
+                    <td><a class="btn btn-sm" th:href="@{/admin/applications/{id}(id=${a.id})}">Review</a></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+</body>
+</html>

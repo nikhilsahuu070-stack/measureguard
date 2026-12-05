@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pay Verification Fee - MeasureGuard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<nav class="navbar">
+    <a class="navbar-brand" th:href="@{/shopkeeper/dashboard}"><i class="fa-solid fa-scale-balanced"></i> MeasureGuard | Payment</a>
+    <div class="navbar-actions">
+        <a class="btn btn-outline btn-sm" th:href="@{/shopkeeper/dashboard}">← Dashboard</a>
+    </div>
+</nav>
+<main class="container-sm">
+    <div class="card">
+        <h2>Simulated Fee Payment</h2>
+        <p><strong>Application:</strong> <span th:text="${app.applicationNumber}"></span></p>
+        <p><strong>Instrument:</strong> <span th:text="${app.machine.machineCode}"></span></p>
+        <p><strong>Fee Amount:</strong> <strong style="font-size:18px;color:var(--navy);">₹<span th:text="${app.feeAmount}"></span></strong></p>
+
+        <form th:action="@{/shopkeeper/applications/{id}/pay(id=${app.id})}" method="post">
+            <label for="paymentMethod">Payment Method (Prototype Simulation)</label>
+            <select id="paymentMethod" name="paymentMethod">
+                <option value="MOCK_UPI">UPI (Simulated)</option>
+                <option value="MOCK_NETBANKING">NetBanking (Simulated)</option>
+                <option value="MOCK_CARD">Debit/Credit Card (Simulated)</option>
+            </select>
+            <button type="submit" class="btn btn-accent btn-block">
+                <i class="fa-solid fa-lock"></i> Pay Now (Complete Mock Payment)
+            </button>
+        </form>
+    </div>
+</main>
+</body>
+</html>

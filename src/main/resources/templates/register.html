@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Business Owner Registration - MeasureGuard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<nav class="navbar">
+    <a class="navbar-brand" th:href="@{/}"><i class="fa-solid fa-scale-balanced"></i> MeasureGuard</a>
+    <div class="navbar-actions">
+        <a class="btn btn-outline btn-sm" th:href="@{/login(role='SHOPKEEPER')}">Sign In</a>
+    </div>
+</nav>
+
+<main class="container" style="max-width:720px;">
+    <div class="card">
+        <h1 style="margin-bottom:4px;">Business Owner Registration</h1>
+        <p style="color:var(--muted);margin-top:0;">Create a Shopkeeper account and register your shop details.</p>
+
+        <div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}"></div>
+
+        <form th:action="@{/register}" th:object="${ownerForm}" method="post">
+            <h3>1. Owner Account</h3>
+            <label for="ownerName">Full Name</label>
+            <input id="ownerName" type="text" th:field="*{ownerName}" required>
+            <div style="color:#b91c1c;font-size:12px;" th:errors="*{ownerName}"></div>
+
+            <div class="form-row">
+                <div>
+                    <label for="email">Email</label>
+                    <input id="email" type="email" th:field="*{email}" required>
+                    <div style="color:#b91c1c;font-size:12px;" th:errors="*{email}"></div>
+                </div>
+                <div>
+                    <label for="phone">Mobile Number</label>
+                    <input id="phone" type="text" th:field="*{phone}" required>
+                    <div style="color:#b91c1c;font-size:12px;" th:errors="*{phone}"></div>
+                </div>
+            </div>
+
+            <label for="password">Password (min 6 characters)</label>
+            <input id="password" type="password" th:field="*{password}" required>
+            <div style="color:#b91c1c;font-size:12px;" th:errors="*{password}"></div>
+
+            <h3 style="margin-top:24px;">2. Business / Shop Details</h3>
+            <label for="shopName">Shop / Business Name</label>
+            <input id="shopName" type="text" th:field="*{shopName}" required>
+
+            <label for="address">Shop Address</label>
+            <input id="address" type="text" th:field="*{address}" required>
+
+            <div class="form-row">
+                <div>
+                    <label for="district">District</label>
+                    <input id="district" type="text" th:field="*{district}" required>
+                </div>
+                <div>
+                    <label for="state">State</label>
+                    <input id="state" type="text" th:field="*{state}" required>
+                </div>
+            </div>
+
+            <div style="margin-top:14px;">
+                <button type="button" class="btn btn-accent btn-sm" onclick="fillGpsFields('latitude','longitude','gpsStatus')">
+                    <i class="fa-solid fa-location-crosshairs"></i> Capture Shop GPS
+                </button>
+                <span id="gpsStatus" style="font-size:13px;color:var(--muted);margin-left:8px;"></span>
+            </div>
+
+            <div class="form-row">
+                <div>
+                    <label for="latitude">Latitude (Optional)</label>
+                    <input type="number" step="any" id="latitude" th:field="*{latitude}">
+                </div>
+                <div>
+                    <label for="longitude">Longitude (Optional)</label>
+                    <input type="number" step="any" id="longitude" th:field="*{longitude}">
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-block">Create Business Account</button>
+        </form>
+    </div>
+</main>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

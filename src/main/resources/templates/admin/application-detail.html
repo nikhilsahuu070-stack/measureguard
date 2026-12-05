@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Review Application - MeasureGuard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<nav class="navbar">
+    <a class="navbar-brand" th:href="@{/admin/dashboard}"><i class="fa-solid fa-scale-balanced"></i> MeasureGuard | Admin</a>
+    <div class="navbar-actions">
+        <a class="btn btn-outline btn-sm" th:href="@{/admin/applications}">← Applications</a>
+    </div>
+</nav>
+<main class="container" style="max-width:760px;">
+    <div class="card">
+        <h2>Application: <span th:text="${app.applicationNumber}"></span></h2>
+        <div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}"></div>
+
+        <div style="background:#f8fafc;border:1px solid var(--border);padding:14px;border-radius:8px;margin-bottom:18px;">
+            <p><strong>Applicant:</strong> <span th:text="${app.applicant.name + ' (' + app.applicant.email + ')'}"></span></p>
+            <p><strong>Shop:</strong> <span th:text="${app.machine.shop.shopName + ', ' + app.machine.shop.address + ', ' + app.machine.shop.district}"></span></p>
+            <p><strong>Instrument:</strong> <span th:text="${app.machine.machineCode + ' | ' + app.machine.machineType + ' | ' + app.machine.manufacturer}"></span></p>
+            <p><strong>Type:</strong> <span th:text="${app.verificationType}"></span> | <strong>Status:</strong> <span class="badge" th:text="${app.status}"></span></p>
+            <p>
+                <a th:if="${app.documentPath != null}" th:href="@{${app.documentPath}}" target="_blank">View Supporting Document →</a>
+                <span th:if="${app.documentPath != null and app.ownershipProofPath != null}"> | </span>
+                <a th:if="${app.ownershipProofPath != null}" th:href="@{${app.ownershipProofPath}}" target="_blank">View Ownership Proof →</a>
+            </p>
+        </div>
+
+        <form th:if="${app.status.name() == 'SUBMITTED' or app.status.name() == 'UNDER_SCRUTINY'}"
+              th:action="@{/admin/applications/{id}/scrutinize(id=${app.id})}" method="post">
+            <h3>Scrutiny Decision</h3>
+            <label>Application Fee (INR)</label>
+            <input type="number" step="0.01" name="feeAmount" th:value="${defaultFee}" required>
+
+            <label>Scrutiny Remarks</label>
+            <textarea name="remarks" rows="3" placeholder="Enter approval notes or rejection reason..."></textarea>
+
+            <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;">
+                <button type="submit" name="approve" value="true" class="btn btn-accent">Approve &amp; Send for Payment</button>
+                <button type="submit" name="approve" value="false" class="btn btn-danger">Reject Application</button>
+            </div>
+        </form>
+
+        <form th:if="${app.status.name() == 'PAID'}"
+              th:action="@{/admin/applications/{id}/assign(id=${app.id})}" method="post">
+            <h3>Allocate LMO Inspector or GATC</h3>
+            <label>Select Officer / Testing Center</label>
+            <select name="officerId" required>
+                <option value="">-- Select Officer / GATC --</option>
+                <option th:each="o : ${officers}" th:value="${o.id}" th:text="${o.name + ' (' + o.role + ')'}"></option>
+            </select>
+
+            <div class="form-row">
+                <div>
+                    <label>Scheduled Date</label>
+                    <input type="date" name="scheduledDate" required>
+                </div>
+                <div>
+                    <label>Scheduled Time</label>
+                    <input type="time" name="scheduledTime">
+                </div>
+            </div>
+
+            <label>Instructions</label>
+            <textarea name="instructions" rows="2" placeholder="Visit instructions..."></textarea>
+
+            <button type="submit" class="btn" style="margin-top:16px;">Assign &amp; Schedule</button>
+        </form>
+    </div>
+</main>
+</body>
+</html>

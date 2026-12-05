@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Reports &amp; Certificate Register - MeasureGuard</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<nav class="navbar">
+    <a class="navbar-brand" th:href="@{/admin/dashboard}">MeasureGuard Admin</a>
+    <div class="navbar-actions">
+        <a class="btn btn-accent btn-sm" th:href="@{/admin/dashboard}">Dashboard</a>
+    </div>
+</nav>
+<div class="container">
+    <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+
+    <div class="form-row">
+        <div class="card">
+            <h3>District-Wise Instruments</h3>
+            <table>
+                <thead><tr><th>District</th><th>Count</th></tr></thead>
+                <tbody>
+                <tr th:each="entry : ${districtCounts}">
+                    <td th:text="${entry.key}"></td>
+                    <td th:text="${entry.value}"></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="card">
+            <h3>Instrument-Type Breakdown</h3>
+            <table>
+                <thead><tr><th>Type</th><th>Count</th></tr></thead>
+                <tbody>
+                <tr th:each="entry : ${typeCounts}">
+                    <td th:text="${entry.key}"></td>
+                    <td th:text="${entry.value}"></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="card">
+        <h3>Certificate Register</h3>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                <tr><th>Cert No.</th><th>Issue / Expiry</th><th>Status</th><th>Revoke</th></tr>
+                </thead>
+                <tbody>
+                <tr th:each="c : ${certificates}">
+                    <td><a th:href="@{/verify/certificate/{num}(num=${c.certificateNumber})}" th:text="${c.certificateNumber}"></a></td>
+                    <td th:text="${c.issueDate + ' → ' + c.expiryDate}"></td>
+                    <td><span class="badge" th:text="${c.status}"></span></td>
+                    <td>
+                        <form th:if="${c.status.name() == 'ACTIVE'}" th:action="@{/admin/certificates/{id}/revoke(id=${c.id})}" method="post" style="display:flex;gap:6px;">
+                            <input type="text" name="reason" placeholder="Reason..." required style="margin:0;">
+                            <button type="submit" class="btn btn-danger btn-sm">Revoke</button>
+                        </form>
+                        <span th:if="${c.status.name() != 'ACTIVE'}">—</span>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+</body>
+</html>

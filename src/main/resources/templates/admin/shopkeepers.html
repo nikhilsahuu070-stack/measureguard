@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Shopkeepers - MeasureGuard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<nav class="navbar">
+    <a class="navbar-brand" th:href="@{/admin/dashboard}">MeasureGuard | Admin</a>
+    <div class="navbar-actions">
+        <a class="btn btn-accent btn-sm" th:href="@{/admin/dashboard}">← Dashboard</a>
+    </div>
+</nav>
+
+<main class="container">
+    <section class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+            <h2 style="margin:0;">Registered Shopkeepers &amp; Shops</h2>
+            <input type="text" id="shopSearch" onkeyup="filterTable('shopSearch','shopTable')"
+                   placeholder="Search shop or district..." style="max-width:260px;margin:0;">
+        </div>
+        <div class="table-wrap">
+            <table id="shopTable">
+                <thead>
+                <tr>
+                    <th>Shop Name</th>
+                    <th>Address</th>
+                    <th>District / State</th>
+                    <th>Owner Name</th>
+                    <th>Email / Phone</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="s : ${shops}">
+                    <td><strong th:text="${s.shopName}"></strong></td>
+                    <td th:text="${s.address}"></td>
+                    <td th:text="${s.district + ', ' + s.state}"></td>
+                    <td th:text="${s.owner != null ? s.owner.name : '—'}"></td>
+                    <td th:text="${s.owner != null ? s.owner.email + ' / ' + s.owner.phone : '—'}"></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

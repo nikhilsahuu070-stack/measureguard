@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GATC Lab Portal - MeasureGuard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <style>
+        .gatc-banner {
+            background: linear-gradient(135deg, var(--navy) 0%, #163e75 65%, var(--accent) 100%);
+            color: #fff;
+            border-radius: 12px;
+            padding: 26px 28px;
+            margin-bottom: 22px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 18px;
+            box-shadow: var(--shadow);
+        }
+        .gatc-banner h1 { color: #fff; margin: 0 0 6px; font-size: 26px; }
+        .gatc-banner p { color: #dbeafe; margin: 0; font-size: 14px; }
+        .lookup-form { display: flex; gap: 8px; flex-wrap: wrap; }
+        .lookup-form input { width: 250px; margin: 0; border: none; }
+        .calc-result {
+            margin-top: 12px;
+            padding: 12px 14px;
+            border-radius: 8px;
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+
+<nav class="navbar">
+    <a class="navbar-brand" th:href="@{/gatc/dashboard}">
+        <i class="fa-solid fa-flask"></i> MeasureGuard <span style="font-size:12px;font-weight:400;opacity:0.8;">| GATC Lab</span>
+    </a>
+
+    <div class="navbar-links" id="navLinks">
+        <a th:href="@{/gatc/dashboard}">Lab Dashboard</a>
+        <a href="#queueSection">Testing Queue</a>
+        <a href="#calcSection">Tolerance Simulator</a>
+        <a href="#historySection">Lab History</a>
+        <a th:href="@{/verify}">Public Verify</a>
+    </div>
+
+    <div class="navbar-actions">
+        <span style="font-size:13px;opacity:0.9;" th:text="${currentUser.name}"></span>
+        <form th:action="@{/logout}" method="post" style="margin:0;">
+            <button type="submit" class="btn btn-secondary btn-sm">Logout</button>
+        </form>
+        <button class="menu-toggle" type="button" onclick="toggleMobileMenu()" aria-label="Toggle menu">
+            <i class="fa-solid fa-bars"></i>
+        </button>
+    </div>
+</nav>
+
+<main class="container">
+    <!-- Hero Banner + Quick QR / Machine Lookup -->
+    <section class="gatc-banner">
+        <div>
+            <h1><i class="fa-solid fa-microscope"></i> GATC Calibration &amp; Testing Center</h1>
+            <p>Government Approved Testing Center | Signed in as <strong th:text="${currentUser.name}"></strong></p>
+        </div>
+        <form th:action="@{/gatc/dashboard}" method="get" class="lookup-form">
+            <input type="text" name="lookupCode" th:value="${lookupCode}" placeholder="Lookup MG-XXXX or CERT-XXXX">
+            <button type="submit" class="btn btn-accent">
+                <i class="fa-solid fa-magnifying-glass"></i> Check Instrument
+            </button>
+        </form>
+    </section>
+
+    <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+    <div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}"></div>
+    <div th:if="${lookupError}" class="alert alert-danger" th:text="${lookupError}"></div>
+
+    <!-- Quick Lookup Result Card -->
+    <section class="card" th:if="${lookedUpMachine != null}" style="border-left:4px solid var(--accent);">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+            <h3 style="margin:0;">
+                <i class="fa-solid fa-qrcode"></i> Instrument Lookup: <span th:text="${lookedUpMachine.machineCode}"></span>
+            </h3>
+            <span class="badge" th:text="${lookedUpMachine.status}"></span>
+        </div>
+        <p style="margin:10px 0 4px;">
+            <strong>Shop:</strong> <span th:text="${lookedUpMachine.shop.shopName + ' (' + lookedUpMachine.shop.district + ')'}"></span> |
+            <strong>Serial:</strong> <span th:text="${lookedUpMachine.serialNumber}"></span> |
+            <strong>Capacity / Accuracy:</strong>
+            <span th:text="${(lookedUpMachine.capacity != null ? lookedUpMachine.capacity : 'N/A') + ' / ' + (lookedUpMachine.accuracyDivision != null ? lookedUpMachine.accuracyDivision : 'N/A')}"></span>
+        </p>
+        <p th:if="${lookedUpCert != null}" style="margin:4px 0;">
+            <strong>Latest Certificate:</strong> <span th:text="${lookedUpCert.certificateNumber}"></span>
+            (<span th:text="${lookedUpCert.status}"></span>, expires <span th:text="${lookedUpCert.expiryDate}"></span>)
+        </p>
+        <a class="btn btn-sm" th:href="@{/verify/machine/{code}(code=${lookedUpMachine.machineCode})}" target="_blank" style="margin-top:8px;">
+            Open Public Verification →
+        </a>
+    </section>
+
+    <!-- Real Lab KPI Cards -->
+    <section class="stats-grid">
+        <div class="stat-card"><h2 th:text="${assignedCount}">0</h2><p><i class="fa-solid fa-inbox"></i> Total Assigned</p></div>
+        <div class="stat-card" style="border-left-color:#d97706;"><h2 th:text="${pendingLabTests}">0</h2><p><i class="fa-solid fa-hourglass-half"></i> Pending Lab Tests</p></div>
+        <div class="stat-card" style="border-left-color:#16a34a;"><h2 th:text="${passedCount}">0</h2><p><i class="fa-solid fa-circle-check"></i> Passed &amp; Certified</p></div>
+        <div class="stat-card" style="border-left-color:#b91c1c;"><h2 th:text="${failedCount}">0</h2><p><i class="fa-solid fa-circle-xmark"></i> Failed Tests</p></div>
+        <div class="stat-card" style="border-left-color:var(--accent);"><h2 th:text="${passRate}">—</h2><p><i class="fa-solid fa-chart-line"></i> Lab Pass Rate</p></div>
+    </section>
+
+    <!-- Assigned Lab Queue -->
+    <section id="queueSection" class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+            <h3 style="margin:0;"><i class="fa-solid fa-list-check"></i> Assigned Lab Testing Queue</h3>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <a class="btn btn-sm" th:classappend="${statusFilter == null ? '' : 'btn-secondary'}" th:href="@{/gatc/dashboard}">All</a>
+                <a class="btn btn-sm" th:classappend="${statusFilter == 'SCHEDULED' ? '' : 'btn-secondary'}" th:href="@{/gatc/dashboard(statusFilter='SCHEDULED')}">Scheduled</a>
+                <a class="btn btn-sm" th:classappend="${statusFilter == 'INSPECTION_IN_PROGRESS' ? '' : 'btn-secondary'}" th:href="@{/gatc/dashboard(statusFilter='INSPECTION_IN_PROGRESS')}">In Progress</a>
+                <input type="text" id="gatcSearch" onkeyup="filterTable('gatcSearch','gatcTable')"
+                       placeholder="Search shop or machine..." style="width:200px;margin:0;">
+            </div>
+        </div>
+
+        <p th:if="${#lists.isEmpty(assignedApplications)}" style="color:var(--muted);margin-top:12px;">
+            No matching applications assigned to this testing center.
+        </p>
+
+        <div class="table-wrap" th:if="${!#lists.isEmpty(assignedApplications)}">
+            <table id="gatcTable">
+                <thead>
+                <tr>
+                    <th>Application No.</th>
+                    <th>Shop &amp; District</th>
+                    <th>Machine &amp; Specs</th>
+                    <th>Schedule</th>
+                    <th>Admin Instructions</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="app : ${assignedApplications}">
+                    <td><strong th:text="${app.applicationNumber}"></strong></td>
+                    <td th:text="${app.machine.shop.shopName + ' (' + app.machine.shop.district + ')'}"></td>
+                    <td>
+                        <strong th:text="${app.machine.machineCode}"></strong><br>
+                        <span style="font-size:12px;color:var(--muted);"
+                              th:text="${app.machine.machineType + (app.machine.capacity != null ? ' • ' + app.machine.capacity : '')}"></span>
+                    </td>
+                    <td style="font-size:13px;">
+                        <span th:text="${app.scheduledDate != null ? app.scheduledDate : '—'}"></span><br>
+                        <span style="color:var(--muted);" th:text="${app.scheduledTime != null ? app.scheduledTime : ''}"></span>
+                    </td>
+                    <td style="font-size:13px;color:var(--muted);"
+                        th:text="${app.assignmentInstructions != null and !app.assignmentInstructions.isBlank() ? app.assignmentInstructions : 'Standard lab check'}"></td>
+                    <td><span class="badge" th:text="${app.status}"></span></td>
+                    <td>
+                        <form th:if="${app.status.name() == 'SCHEDULED' or app.status.name() == 'INSPECTION_IN_PROGRESS'}"
+                              th:action="@{/gatc/applications/{id}/start(id=${app.id})}"
+                              method="post" onsubmit="return attachGatcGps(this)" style="margin:0;">
+                            <input type="hidden" name="latitude">
+                            <input type="hidden" name="longitude">
+                            <button type="submit" class="btn btn-sm"
+                                    th:text="${app.status.name() == 'SCHEDULED' ? 'Start Lab Test' : 'Resume Test'}"></button>
+                        </form>
+                        <a th:if="${app.status.name() == 'CERTIFICATE_ISSUED'}" class="btn btn-accent btn-sm"
+                           th:href="@{/verify/machine/{code}(code=${app.machine.machineCode})}" target="_blank">
+                            View Certificate
+                        </a>
+                        <span th:if="${app.status.name() != 'SCHEDULED' and app.status.name() != 'INSPECTION_IN_PROGRESS' and app.status.name() != 'CERTIFICATE_ISSUED'}">—</span>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- Interactive Calibration Tolerance Simulator -->
+    <section id="calcSection" class="card">
+        <h3 style="margin-top:0;"><i class="fa-solid fa-calculator" style="color:var(--royal);"></i> Lab Calibration Tolerance Pre-Check</h3>
+        <p style="color:var(--muted);font-size:13px;margin-top:0;">
+            Quickly verify instrument accuracy against Legal Metrology tolerance before entering official readings.
+        </p>
+        <div class="form-row">
+            <div>
+                <label>Reference Standard Weight (kg)</label>
+                <input type="number" step="0.001" id="simRef" value="10.000" oninput="runGatcCalc()">
+            </div>
+            <div>
+                <label>Observed Scale Reading (kg)</label>
+                <input type="number" step="0.001" id="simObs" value="10.004" oninput="runGatcCalc()">
+            </div>
+        </div>
+        <label>Permissible Error Limit (+/- kg)</label>
+        <input type="number" step="0.001" id="simLimit" value="0.010" oninput="runGatcCalc()" style="max-width:260px;">
+        <div id="simOutput" class="calc-result"></div>
+    </section>
+
+    <!-- Completed Lab History -->
+    <section id="historySection" class="card">
+        <h3 style="margin-top:0;"><i class="fa-solid fa-clock-rotate-left"></i> Completed Lab Test History</h3>
+        <p th:if="${#lists.isEmpty(inspectionHistory)}" style="color:var(--muted);margin-bottom:0;">No GATC lab tests recorded yet.</p>
+        <div class="table-wrap" th:if="${!#lists.isEmpty(inspectionHistory)}">
+            <table>
+                <thead>
+                <tr><th>Machine ID</th><th>Shop</th><th>Test / Observed (kg)</th><th>Error</th><th>Stamp No.</th><th>Result</th><th>Date</th><th>Verify</th></tr>
+                </thead>
+                <tbody>
+                <tr th:each="h : ${inspectionHistory}">
+                    <td><strong th:text="${h.machine.machineCode}"></strong></td>
+                    <td th:text="${h.machine.shop.shopName}"></td>
+                    <td th:text="${(h.testWeight != null ? h.testWeight : '—') + ' / ' + (h.observedWeight != null ? h.observedWeight : '—')}"></td>
+                    <td th:text="${h.errorValue != null ? h.errorValue + ' kg' : '—'}"></td>
+                    <td th:text="${h.stampNumber != null ? h.stampNumber : '—'}"></td>
+                    <td>
+                        <span class="badge"
+                              th:classappend="${h.result != null and h.result.name() == 'PASS' ? 'badge-ok' : (h.result != null and h.result.name() == 'FAIL' ? 'badge-bad' : 'badge-warn')}"
+                              th:text="${h.result != null ? h.result : h.status}"></span>
+                    </td>
+                    <td style="font-size:12px;" th:text="${h.inspectionDate}"></td>
+                    <td><a th:href="@{/verify/machine/{code}(code=${h.machine.machineCode})}" target="_blank">Certificate / Status →</a></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+
+<script th:src="@{/js/app.js}"></script>
+<script>
+    function runGatcCalc() {
+        const ref = parseFloat(document.getElementById("simRef").value);
+        const obs = parseFloat(document.getElementById("simObs").value);
+        const lim = parseFloat(document.getElementById("simLimit").value);
+        const out = document.getElementById("simOutput");
+        if (isNaN(ref) || isNaN(obs) || ref <= 0) {
+            out.innerHTML = "Enter valid weights above to compute tolerance.";
+            return;
+        }
+        const err = obs - ref;
+        const absErr = Math.abs(err);
+        const pct = ((absErr / ref) * 100).toFixed(3);
+        const pass = isNaN(lim) ? true : absErr <= lim;
+        out.innerHTML = "<strong>Error:</strong> " + err.toFixed(3) + " kg &nbsp;|&nbsp; "
+            + "<strong>Deviation:</strong> " + pct + "% &nbsp;|&nbsp; "
+            + (pass ? "<span class='badge badge-ok'>RECOMMENDED: PASS (Within Tolerance)</span>"
+                : "<span class='badge badge-bad'>RECOMMENDED: FAIL (Exceeds Limit)</span>");
+    }
+
+    function attachGatcGps(form) {
+        if (form.dataset.gpsReady === "true") return true;
+        if (!navigator.geolocation) return true;
+        navigator.geolocation.getCurrentPosition(
+            pos => {
+                form.querySelector('input[name="latitude"]').value = pos.coords.latitude.toFixed(6);
+                form.querySelector('input[name="longitude"]').value = pos.coords.longitude.toFixed(6);
+                form.dataset.gpsReady = "true";
+                form.submit();
+            },
+            () => { form.dataset.gpsReady = "true"; form.submit(); },
+            { timeout: 4000 }
+        );
+        return false;
+    }
+
+    document.addEventListener("DOMContentLoaded", runGatcCalc);
+</script>
+</body>
+</html>

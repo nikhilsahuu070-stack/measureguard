@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scan Instrument QR - MeasureGuard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+    <style>
+        #qrReader {
+            width: 100%;
+            max-width: 420px;
+            margin: 14px auto;
+            border: 2px dashed #94a3b8;
+            border-radius: 10px;
+            overflow: hidden;
+            background: #f8fafc;
+            min-height: 240px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+    </style>
+</head>
+<body>
+
+<nav class="navbar">
+    <a class="navbar-brand" th:href="@{/inspector/dashboard}">
+        <i class="fa-solid fa-scale-balanced"></i> MeasureGuard <span style="font-size:12px;font-weight:400;opacity:0.8;">| QR Scanner</span>
+    </a>
+    <div class="navbar-actions">
+        <a class="btn btn-outline btn-sm" th:href="@{/inspector/dashboard}">
+            <i class="fa-solid fa-arrow-left"></i> Dashboard
+        </a>
+    </div>
+</nav>
+
+<main class="container">
+    <div class="grid-2" style="align-items:start;">
+        <!-- Left: Camera Scanner & Manual Entry -->
+        <section class="card">
+            <h2 style="margin-top:0;"><i class="fa-solid fa-qrcode" style="color:var(--royal);"></i> Scan Instrument QR Code</h2>
+            <p style="color:var(--muted);font-size:14px;">
+                Point your device camera at the machine QR sticker, or enter the Machine ID / Certificate Number manually below.
+            </p>
+
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                <button type="button" class="btn" onclick="startQrCamera()">
+                    <i class="fa-solid fa-camera"></i> Start Camera Scan
+                </button>
+                <button type="button" class="btn btn-secondary" onclick="stopQrCamera()">
+                    <i class="fa-solid fa-stop"></i> Stop Camera
+                </button>
+            </div>
+
+            <div id="cameraStatus" class="alert alert-warn" style="margin-top:12px;display:none;"></div>
+            <div id="qrReader">
+                <span style="color:var(--muted);font-size:13px;">Camera preview will appear here</span>
+            </div>
+
+            <hr style="border:none;border-top:1px solid var(--border);margin:20px 0;">
+
+            <h3 style="margin-top:0;">Manual Code Entry (Fallback)</h3>
+            <form id="manualLookupForm" th:action="@{/inspector/scan}" method="get">
+                <label for="codeInput">Machine ID or Certificate Number</label>
+                <input id="codeInput" type="text" name="code" th:value="${rawCode}"
+                       placeholder="e.g. MG-A1B2C3D4 or CERT-2026-XXXXXX" required>
+                <button type="submit" class="btn btn-accent btn-block">
+                    <i class="fa-solid fa-magnifying-glass"></i> Fetch Instrument Details
+                </button>
+            </form>
+        </section>
+
+        <!-- Right: Scanned Instrument Result & Inspection Action -->
+        <section class="card">
+            <h2 style="margin-top:0;"><i class="fa-solid fa-clipboard-list" style="color:var(--accent);"></i> Scanned Instrument Details</h2>
+
+            <div th:if="${lookupError}" class="alert alert-danger" th:text="${lookupError}"></div>
+
+            <div th:if="${scannedMachine == null and lookupError == null}" style="padding:30px 0;text-align:center;color:var(--muted);">
+                <i class="fa-solid fa-qrcode" style="font-size:42px;opacity:0.35;margin-bottom:10px;"></i>
+                <p style="margin:0;">Scan a QR code or enter a Machine ID to load instrument details and start inspection.</p>
+            </div>
+
+            <div th:if="${scannedMachine != null}">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+                    <h3 style="margin:0;" th:text="${scannedMachine.machineCode}"></h3>
+                    <span class="badge"
+                          th:classappend="${scannedMachine.status.name() == 'VERIFIED' ? 'badge-ok' : (scannedMachine.status.name() == 'FAILED' or scannedMachine.status.name() == 'EXPIRED' ? 'badge-bad' : 'badge-warn')}"
+                          th:text="${scannedMachine.status}"></span>
+                </div>
+
+                <p><strong>Shop Name:</strong> <span th:text="${scannedMachine.shop.shopName}"></span></p>
+                <p><strong>Address:</strong> <span th:text="${scannedMachine.shop.address + ', ' + scannedMachine.shop.district + ', ' + scannedMachine.shop.state}"></span></p>
+                <p><strong>Shopkeeper:</strong> <span th:text="${scannedMachine.shop.owner.name + ' (' + scannedMachine.shop.owner.phone + ')'}"></span></p>
+                <p><strong>Type / Brand:</strong> <span th:text="${scannedMachine.machineType + ' — ' + scannedMachine.manufacturer}"></span></p>
+                <p><strong>Serial Number:</strong> <span th:text="${scannedMachine.serialNumber}"></span></p>
+
+                <div th:if="${scannedCertificate != null}" class="alert alert-success" style="margin-top:12px;">
+                    <strong>Latest Certificate:</strong> <span th:text="${scannedCertificate.certificateNumber}"></span>
+                    (<span th:text="${scannedCertificate.status}"></span>, valid until <span th:text="${scannedCertificate.expiryDate}"></span>)
+                </div>
+
+                <!-- Action Buttons based on real DB state -->
+                <div style="margin-top:18px;display:flex;gap:10px;flex-wrap:wrap;">
+                    <a th:if="${activeInspection != null}" class="btn btn-accent"
+                       th:href="@{/inspector/inspection/{id}(id=${activeInspection.id})}">
+                        <i class="fa-solid fa-pen-to-square"></i> Resume In-Progress Inspection
+                    </a>
+
+                    <form th:if="${activeInspection == null and assignedApplication != null}"
+                          th:action="@{/inspector/applications/{id}/start(id=${assignedApplication.id})}"
+                          method="post" onsubmit="return attachGpsAndSubmit(this)" style="margin:0;">
+                        <input type="hidden" name="latitude">
+                        <input type="hidden" name="longitude">
+                        <button type="submit" class="btn">
+                            <i class="fa-solid fa-play"></i> Start Assigned Inspection (Capture GPS)
+                        </button>
+                    </form>
+
+                    <form th:if="${activeInspection == null and assignedApplication == null and scannedMachine.status.name() == 'REGISTERED'}"
+                          th:action="@{/inspector/start-inspection/{id}(id=${scannedMachine.id})}"
+                          method="post" onsubmit="return attachGpsAndSubmit(this)" style="margin:0;">
+                        <input type="hidden" name="latitude">
+                        <input type="hidden" name="longitude">
+                        <button type="submit" class="btn">
+                            <i class="fa-solid fa-play"></i> Start Inspection (Capture GPS)
+                        </button>
+                    </form>
+
+                    <a class="btn btn-secondary" th:href="@{/verify/machine/{code}(code=${scannedMachine.machineCode})}" target="_blank">
+                        <i class="fa-solid fa-arrow-up-right-from-square"></i> Public Verification Page
+                    </a>
+                </div>
+            </div>
+        </section>
+    </div>
+</main>
+
+<script th:src="@{/js/app.js}"></script>
+<script>
+    let html5QrScanner = null;
+
+    function showCamStatus(msg) {
+        const box = document.getElementById("cameraStatus");
+        box.textContent = msg;
+        box.style.display = "block";
+    }
+
+    function startQrCamera() {
+        if (typeof Html5Qrcode === "undefined") {
+            showCamStatus("QR scanner library could not load. Please use manual code entry.");
+            return;
+        }
+        if (html5QrScanner) return;
+
+        html5QrScanner = new Html5Qrcode("qrReader");
+        html5QrScanner.start(
+            { facingMode: "environment" },
+            { fps: 10, qrbox: { width: 220, height: 220 } },
+            (decodedText) => {
+                stopQrCamera();
+                document.getElementById("codeInput").value = decodedText;
+                document.getElementById("manualLookupForm").submit();
+            },
+            () => {}
+        ).catch(err => {
+            html5QrScanner = null;
+            showCamStatus("Camera unavailable or permission denied (" + err + "). Use manual entry below.");
+        });
+    }
+
+    function stopQrCamera() {
+        if (html5QrScanner) {
+            html5QrScanner.stop().then(() => {
+                html5QrScanner.clear();
+                html5QrScanner = null;
+            }).catch(() => { html5QrScanner = null; });
+        }
+    }
+
+    function attachGpsAndSubmit(form) {
+        if (form.dataset.gpsReady === "true") return true;
+        if (!navigator.geolocation) return true;
+        navigator.geolocation.getCurrentPosition(
+            pos => {
+                form.querySelector('input[name="latitude"]').value = pos.coords.latitude.toFixed(6);
+                form.querySelector('input[name="longitude"]').value = pos.coords.longitude.toFixed(6);
+                form.dataset.gpsReady = "true";
+                form.submit();
+            },
+            () => { form.dataset.gpsReady = "true"; form.submit(); },
+            { timeout: 5000 }
+        );
+        return false;
+    }
+</script>
+</body>
+</html>

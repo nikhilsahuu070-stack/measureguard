@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Audit Logs - MeasureGuard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<nav class="navbar">
+    <a class="navbar-brand" th:href="@{/admin/dashboard}"><i class="fa-solid fa-scale-balanced"></i> MeasureGuard | Admin</a>
+    <div class="navbar-actions">
+        <a class="btn btn-outline btn-sm" th:href="@{/admin/dashboard}">← Dashboard</a>
+    </div>
+</nav>
+<main class="container">
+    <div class="card">
+        <h2><i class="fa-solid fa-clock-rotate-left"></i> System Audit Logs</h2>
+        <p th:if="${#lists.isEmpty(logs)}" style="color:var(--muted);">No audit log entries recorded yet.</p>
+        <div class="table-wrap" th:if="${!#lists.isEmpty(logs)}">
+            <table>
+                <thead>
+                <tr><th>Time</th><th>Actor</th><th>Action</th><th>Entity</th><th>Details</th></tr>
+                </thead>
+                <tbody>
+                <tr th:each="l : ${logs}">
+                    <td th:text="${l.createdAt}"></td>
+                    <td th:text="${l.actorEmail + ' (' + l.actorRole + ')'}"></td>
+                    <td><strong th:text="${l.action}"></strong></td>
+                    <td th:text="${l.entityName + ' #' + l.entityId}"></td>
+                    <td th:text="${l.details}"></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+</body>
+</html>

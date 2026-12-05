@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Select Account Type - MeasureGuard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<nav class="navbar">
+    <a class="navbar-brand" th:href="@{/}">
+        <i class="fa-solid fa-scale-balanced"></i> MeasureGuard
+    </a>
+    <div class="navbar-actions">
+        <a class="btn btn-outline btn-sm" th:href="@{/}">
+            <i class="fa-solid fa-arrow-left"></i> Back to Home
+        </a>
+    </div>
+</nav>
+
+<main class="auth-split">
+    <aside class="brand-panel">
+        <div>
+            <h2><i class="fa-solid fa-shield-halved"></i> MeasureGuard Portal</h2>
+            <p>Online Verification System for Weighing and Measuring Instruments across shops, inspectors, testing centers, and administrators.</p>
+
+            <div class="qr-illustration">
+                <i class="fa-solid fa-qrcode"></i>
+                <h4 style="margin:0 0 6px;color:#fff;">Live QR Verification</h4>
+                <p style="margin:0;font-size:13px;">Every instrument &amp; certificate links directly to real-time inspection status in MySQL.</p>
+            </div>
+        </div>
+
+        <div class="security-note">
+            <i class="fa-solid fa-lock"></i> Role-based access protected with Spring Security &amp; BCrypt authentication.
+        </div>
+    </aside>
+
+    <section class="role-panel">
+        <h1 style="margin:0 0 6px;color:var(--navy);font-size:28px;">Welcome to MeasureGuard</h1>
+        <p style="margin:0;color:var(--muted);">Select your account type to continue.</p>
+
+        <div class="role-grid">
+            <div class="role-card">
+                <div>
+                    <div class="role-icon"><i class="fa-solid fa-store"></i></div>
+                    <h3>Shopkeeper</h3>
+                    <p>Register shops, manage weighing instruments, apply for verification, and view certificates.</p>
+                </div>
+                <a class="btn btn-sm btn-block" th:href="@{/login(role='SHOPKEEPER')}">
+                    Continue as Shopkeeper <i class="fa-solid fa-arrow-right"></i>
+                </a>
+            </div>
+
+            <div class="role-card">
+                <div>
+                    <div class="role-icon"><i class="fa-solid fa-user-shield"></i></div>
+                    <h3>Admin</h3>
+                    <p>Review applications, assign officers, monitor field visits, and manage verification rules.</p>
+                </div>
+                <a class="btn btn-sm btn-block" th:href="@{/login(role='ADMIN')}">
+                    Continue as Admin <i class="fa-solid fa-arrow-right"></i>
+                </a>
+            </div>
+
+            <div class="role-card">
+                <div>
+                    <div class="role-icon"><i class="fa-solid fa-clipboard-check"></i></div>
+                    <h3>LMO Inspector</h3>
+                    <p>Inspect instruments on site, verify QR codes, record test readings, and upload evidence.</p>
+                </div>
+                <a class="btn btn-sm btn-block" th:href="@{/login(role='INSPECTOR')}">
+                    Continue as Inspector <i class="fa-solid fa-arrow-right"></i>
+                </a>
+            </div>
+
+            <div class="role-card">
+                <div>
+                    <div class="role-icon"><i class="fa-solid fa-flask"></i></div>
+                    <h3>GATC Testing Center</h3>
+                    <p>Government Approved Testing Center portal for assigned calibration and verification tests.</p>
+                </div>
+                <a class="btn btn-sm btn-block" th:href="@{/login(role='GATC')}">
+                    Continue as GATC <i class="fa-solid fa-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+
+        <div style="margin-top:22px;padding-top:16px;border-top:1px solid var(--border);display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;font-size:14px;">
+            <span>New business owner? <a th:href="@{/register}" style="color:var(--royal);font-weight:600;">Register here</a></span>
+            <a th:href="@{/verify}" style="color:var(--accent);font-weight:600;">
+                <i class="fa-solid fa-qrcode"></i> Public QR Verification
+            </a>
+        </div>
+    </section>
+</main>
+
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

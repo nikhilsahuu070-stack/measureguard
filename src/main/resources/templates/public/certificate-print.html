@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Verification Certificate - MeasureGuard</title>
+    <style>
+        body { font-family: Georgia, serif; background: #f4f6f8; padding: 30px; }
+        .cert { max-width: 780px; margin: auto; background: #fff; border: 6px double #173b66; padding: 36px; }
+        .header { text-align: center; border-bottom: 2px solid #173b66; padding-bottom: 14px; }
+        .header h1 { color: #173b66; margin: 0; }
+        .row { display: flex; justify-content: space-between; margin-top: 22px; }
+        .print-btn { margin-bottom: 16px; padding: 10px 18px; background: #173b66; color: #fff; border: none; border-radius: 5px; cursor: pointer; }
+        @media print { .no-print { display: none; } body { background: #fff; padding: 0; } }
+    </style>
+</head>
+<body>
+<div style="max-width:780px;margin:auto;" class="no-print">
+    <button class="print-btn" onclick="window.print()">Print / Save as PDF</button>
+    <a th:href="@{/verify/certificate/{num}(num=${certificate.certificateNumber})}" style="margin-left:12px;">← Back</a>
+</div>
+
+<div class="cert">
+    <div class="header">
+        <h1>MEASUREGUARD VERIFICATION CERTIFICATE</h1>
+        <p>Legal Metrology Instrument Verification System</p>
+    </div>
+
+    <div th:if="${!isValidCertificate}" style="background:#fee2e2;color:#991b1b;padding:12px;margin-top:16px;text-align:center;font-weight:bold;">
+        WARNING: THIS CERTIFICATE IS NOT CURRENTLY VALID (STATUS: <span th:text="${certificate.status}"></span>)
+    </div>
+
+    <div class="row">
+        <div>
+            <p><strong>Certificate No:</strong> <span th:text="${certificate.certificateNumber}"></span></p>
+            <p><strong>Machine ID:</strong> <span th:text="${machine.machineCode}"></span></p>
+            <p><strong>Shop Name:</strong> <span th:text="${machine.shop.shopName}"></span></p>
+            <p><strong>Address:</strong> <span th:text="${machine.shop.address + ', ' + machine.shop.district + ', ' + machine.shop.state}"></span></p>
+            <p><strong>Serial Number:</strong> <span th:text="${machine.serialNumber}"></span></p>
+            <p><strong>Type / Manufacturer:</strong> <span th:text="${machine.machineType + ' / ' + machine.manufacturer}"></span></p>
+            <p><strong>Inspector / Officer:</strong> <span th:text="${certificate.inspection.inspector.name}"></span></p>
+            <p><strong>Issue Date:</strong> <span th:text="${certificate.issueDate}"></span> |
+                <strong>Valid Until:</strong> <span th:text="${certificate.expiryDate}"></span></p>
+            <p><strong>Result:</strong> VERIFIED / CORRECT | <strong>Hash:</strong> <code th:text="${certificate.verificationHash}"></code></p>
+        </div>
+        <div style="text-align:center;">
+            <img th:src="@{/public/qr/certificate/{num}(num=${certificate.certificateNumber})}" alt="QR Code" style="width:180px;height:180px;">
+            <p style="font-size:12px;">Scan to verify live status</p>
+        </div>
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>System Rules &amp; Checklist - MeasureGuard</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<nav class="navbar">
+    <a class="navbar-brand" th:href="@{/admin/dashboard}">MeasureGuard Admin</a>
+    <div class="navbar-actions">
+        <a class="btn btn-accent btn-sm" th:href="@{/admin/dashboard}">Dashboard</a>
+    </div>
+</nav>
+<div class="container">
+    <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+
+    <div class="card">
+        <h2>Configurable System Rules</h2>
+        <table>
+            <thead>
+            <tr><th>Rule Key</th><th>Description</th><th>Value</th><th>Active</th><th>Save</th></tr>
+            </thead>
+            <tbody>
+            <tr th:each="r : ${rules}">
+                <td><strong th:text="${r.ruleKey}"></strong></td>
+                <td th:text="${r.description}"></td>
+                <form th:action="@{/admin/rules/{id}(id=${r.id})}" method="post">
+                    <td><input type="text" name="ruleValue" th:value="${r.ruleValue}" style="margin:0;"></td>
+                    <td><input type="checkbox" name="active" value="true" th:checked="${r.active}"></td>
+                    <td><button type="submit" class="btn btn-sm">Update</button></td>
+                </form>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="card">
+        <h2>Inspection Checklist Items</h2>
+        <form th:action="@{/admin/checklist/add}" method="post" class="form-row" style="align-items:end;">
+            <div>
+                <label>Checklist Item Title</label>
+                <input type="text" name="itemTitle" required>
+            </div>
+            <div>
+                <button type="submit" class="btn btn-accent">Add Checklist Item</button>
+            </div>
+        </form>
+        <ul style="margin-top:16px;">
+            <li th:each="c : ${checklistItems}" th:text="${c.itemTitle + ' (' + c.applicableMachineType + ')'}"></li>
+        </ul>
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Dashboard - MeasureGuard</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<nav class="navbar">
+    <a class="navbar-brand" th:href="@{/admin/dashboard}">MeasureGuard Admin</a>
+    <div class="navbar-actions">
+        <a class="btn btn-sm" th:href="@{/admin/applications}">Applications</a>
+        <a class="btn btn-sm" th:href="@{/admin/reports}">Citizen Reports</a>
+        <a class="btn btn-sm" th:href="@{/admin/analytics}">Analytics</a>
+        <a class="btn btn-sm" th:href="@{/admin/rules}">Rules &amp; Checklist</a>
+        <a class="btn btn-sm" th:href="@{/admin/audit-logs}">Audit Logs</a>
+        <form th:action="@{/admin/run-expiry-check}" method="post" style="display:inline;">
+            <button class="btn btn-accent btn-sm" type="submit">Run Expiry Check Now</button>
+        </form>
+        <form th:action="@{/logout}" method="post" style="display:inline;">
+            <button type="submit" class="btn btn-sm">Logout</button>
+        </form>
+    </div>
+</nav>
+
+<div class="container">
+    <div class="topbar">
+        <div>
+            <h1>MeasureGuard Admin Panel</h1>
+            <p>Signed in as: <strong th:text="${currentUser.name}"></strong></p>
+        </div>
+    </div>
+
+    <div class="alert alert-success" th:if="${successMessage}" th:text="${successMessage}"></div>
+    <div class="alert alert-error" th:if="${errorMessage}" th:text="${errorMessage}"></div>
+
+    <div class="stats-grid">
+        <div class="stat-card"><h2 th:text="${totalMachines}">0</h2><p>Registered Instruments</p></div>
+        <div class="stat-card"><h2 th:text="${totalApplications}">0</h2><p>Total Applications</p></div>
+        <div class="stat-card"><h2 th:text="${pendingApplications}">0</h2><p>Pending Scrutiny</p></div>
+        <div class="stat-card"><h2 th:text="${issuedCertificates}">0</h2><p>Active Certificates</p></div>
+        <div class="stat-card"><h2 th:text="${totalUsers}">0</h2><p>Total Users</p></div>
+    </div>
+
+    <div class="card">
+        <h3>Recent Inspector Field Visits</h3>
+        <p th:if="${#lists.isEmpty(visits)}">No inspector visits recorded yet.</p>
+        <div class="table-wrap" th:if="${!#lists.isEmpty(visits)}">
+            <table>
+                <thead>
+                <tr>
+                    <th>Shop &amp; Location</th>
+                    <th>Machine</th>
+                    <th>Inspector</th>
+                    <th>Start / End</th>
+                    <th>Inspector GPS</th>
+                    <th>GPS Distance</th>
+                    <th>Result</th>
+                    <th>Photo</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="v : ${visits}">
+                    <td th:text="${v.inspection != null and v.inspection.machine != null and v.inspection.machine.shop != null
+                        ? v.inspection.machine.shop.shopName + ' (' + v.inspection.machine.shop.district + ')'
+                        : 'N/A'}"></td>
+                    <td th:text="${v.inspection != null and v.inspection.machine != null
+                        ? v.inspection.machine.machineCode
+                        : 'N/A'}"></td>
+                    <td th:text="${v.inspector != null ? v.inspector.name : 'N/A'}"></td>
+                    <td>
+                        <span th:text="${v.startTime}"></span><br>
+                        <span th:text="${v.endTime}"></span>
+                    </td>
+                    <td th:text="${v.visitLatitude != null and v.visitLongitude != null
+                        ? v.visitLatitude + ', ' + v.visitLongitude
+                        : 'Not captured'}"></td>
+                    <td th:text="${visitService != null and v.visitLatitude != null and v.visitLongitude != null
+                        and v.inspection != null and v.inspection.machine != null and v.inspection.machine.shop != null
+                        and v.inspection.machine.shop.latitude != null and v.inspection.machine.shop.longitude != null
+                        ? #numbers.formatDecimal(visitService.calculateDistanceMeters(
+                            v.inspection.machine.shop.latitude,
+                            v.inspection.machine.shop.longitude,
+                            v.visitLatitude,
+                            v.visitLongitude), 1, 1) + ' m'
+                        : 'N/A'}"></td>
+                    <td th:text="${v.inspection != null ? v.inspection.result : 'N/A'}"></td>
+                    <td>
+                        <a th:if="${v.photoPath != null}" th:href="@{${v.photoPath}}" target="_blank">View Photo</a>
+                        <span th:if="${v.photoPath == null}">None</span>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

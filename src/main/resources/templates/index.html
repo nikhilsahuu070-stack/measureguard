@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MeasureGuard — Online Instrument Verification System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<nav class="navbar">
+    <a class="navbar-brand" th:href="@{/}">
+        <i class="fa-solid fa-scale-balanced"></i> MeasureGuard
+    </a>
+
+    <div class="navbar-links" id="navLinks">
+        <a href="#home">Home</a>
+        <a href="#about">About Us</a>
+        <a href="#services">Services</a>
+        <a href="#how-it-works">How It Works</a>
+        <a href="#contact">Contact</a>
+        <a th:href="@{/verify}">Verify QR</a>
+    </div>
+
+    <div class="navbar-actions">
+        <a sec:authorize="isAnonymous()" class="btn btn-sm" th:href="@{/role-select}">
+            <i class="fa-solid fa-right-to-bracket"></i> Login
+        </a>
+        <form sec:authorize="isAuthenticated()" th:action="@{/logout}" method="post" style="margin:0;">
+            <button type="submit" class="btn btn-secondary btn-sm">Logout</button>
+        </form>
+        <button class="menu-toggle" type="button" onclick="toggleMobileMenu()" aria-label="Toggle menu">
+            <i class="fa-solid fa-bars"></i>
+        </button>
+    </div>
+</nav>
+
+<section id="home" class="hero">
+    <div class="hero-grid">
+        <div>
+            <span class="hero-badge"><i class="fa-solid fa-shield-halved"></i> Legal Metrology Digital Portal</span>
+            <h1>Smart Verification. Trusted Measurements.</h1>
+            <p>A digital platform for transparent, secure, and reliable verification of weighing and measuring instruments.</p>
+            <div class="hero-buttons">
+                <a class="btn" th:href="@{/role-select}">
+                    Get Started <i class="fa-solid fa-arrow-right"></i>
+                </a>
+                <a class="btn btn-outline" href="#services">Explore Services</a>
+            </div>
+        </div>
+        <div class="hero-visual">
+            <div class="visual-icons">
+                <i class="fa-solid fa-scale-balanced"></i>
+                <i class="fa-solid fa-qrcode"></i>
+                <i class="fa-solid fa-certificate"></i>
+            </div>
+            <h3 style="color:#fff;margin-bottom:8px;">QR-Enabled Digital Inspection</h3>
+            <p style="font-size:14px;color:#dbeafe;margin:0;">
+                Every registered instrument receives a unique QR code linked directly to its live verification status in MySQL.
+            </p>
+        </div>
+    </div>
+</section>
+
+<section id="about" class="section section-light">
+    <div class="section-inner grid-2">
+        <div>
+            <h2 style="color:var(--navy);font-size:28px;">About MeasureGuard</h2>
+            <p>Paper-based weighing scale verification makes it hard for citizens to check validity and hard for departments to track field inspections.</p>
+            <p>MeasureGuard connects <strong>Shopkeepers</strong>, <strong>Administrators</strong>, <strong>LMO Inspectors</strong>, and <strong>GATC Testing Centers</strong> on one transparent platform with GPS visit evidence, QR identification, and verifiable digital certificates.</p>
+        </div>
+        <div class="card" style="margin:0;">
+            <h3 style="color:var(--navy);"><i class="fa-solid fa-circle-check" style="color:var(--accent);"></i> Why Choose MeasureGuard</h3>
+            <ul style="padding-left:18px;margin:10px 0 0;color:#334155;">
+                <li>End-to-end digital verification &amp; fee workflow</li>
+                <li>Transparent records &amp; audit logs</li>
+                <li>QR-based instrument identification</li>
+                <li>Instant public access to live verification status</li>
+                <li>GPS &amp; photo-backed field inspection workflow</li>
+            </ul>
+        </div>
+    </div>
+</section>
+
+<section id="services" class="section">
+    <div class="section-inner">
+        <div class="section-header">
+            <h2>Our Services</h2>
+            <p>Core digital capabilities powered by the MeasureGuard platform.</p>
+        </div>
+        <div class="grid-3">
+            <div class="service-card">
+                <div class="service-icon"><i class="fa-solid fa-store"></i></div>
+                <h3>Shopkeeper Registration</h3>
+                <p>Business owners create secure accounts and register shop locations and contact details.</p>
+            </div>
+            <div class="service-card">
+                <div class="service-icon"><i class="fa-solid fa-weight-scale"></i></div>
+                <h3>Instrument Registration</h3>
+                <p>Register scales with serial number, manufacturer, capacity, accuracy, and instrument photo.</p>
+            </div>
+            <div class="service-card">
+                <div class="service-icon"><i class="fa-solid fa-qrcode"></i></div>
+                <h3>QR Code Generation</h3>
+                <p>Automatic ZXing QR code generation linking each machine and certificate to live status.</p>
+            </div>
+            <div class="service-card">
+                <div class="service-icon"><i class="fa-solid fa-clipboard-check"></i></div>
+                <h3>Digital Inspection</h3>
+                <p>Inspectors and GATC officers record GPS visits, checklists, test weights, and photos.</p>
+            </div>
+            <div class="service-card">
+                <div class="service-icon"><i class="fa-solid fa-award"></i></div>
+                <h3>Verification Certificate</h3>
+                <p>System generates printable digital certificates with validity dates and integrity hashes.</p>
+            </div>
+            <div class="service-card">
+                <div class="service-icon"><i class="fa-solid fa-clock-rotate-left"></i></div>
+                <h3>Verification History</h3>
+                <p>Retains certificate history, expiry tracking, and audit logs for full accountability.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section id="how-it-works" class="section section-light">
+    <div class="section-inner">
+        <div class="section-header">
+            <h2>How It Works</h2>
+            <p>Simple 7-step workflow from registration to verified certificate.</p>
+        </div>
+        <div class="steps-grid">
+            <div class="step-card"><div class="step-num">1</div><h4>Shopkeeper Registers</h4><p>Creates a business owner &amp; shop account.</p></div>
+            <div class="step-card"><div class="step-num">2</div><h4>Instrument Registered</h4><p>Enters scale details &amp; submits verification request.</p></div>
+            <div class="step-card"><div class="step-num">3</div><h4>Admin Reviews</h4><p>Scrutinizes documents, sets fee &amp; assigns officer.</p></div>
+            <div class="step-card"><div class="step-num">4</div><h4>QR Code Generated</h4><p>Unique QR code links to the instrument record.</p></div>
+            <div class="step-card"><div class="step-num">5</div><h4>Inspector Scans QR</h4><p>Visits the shop and identifies the instrument.</p></div>
+            <div class="step-card"><div class="step-num">6</div><h4>Field Verification</h4><p>Runs weight tests, checklist, and uploads photo.</p></div>
+            <div class="step-card"><div class="step-num">7</div><h4>Certificate Issued</h4><p>Updates live status and issues certificate if passed.</p></div>
+        </div>
+    </div>
+</section>
+
+<footer id="contact" class="footer">
+    <div class="footer-grid">
+        <div>
+            <h4>MeasureGuard</h4>
+            <p style="font-size:14px;">Online Verification System for Weighing and Measuring Instruments.</p>
+        </div>
+        <div>
+            <h4>Useful Links</h4>
+            <a th:href="@{/role-select}">Role Login</a>
+            <a th:href="@{/register}">Business Registration</a>
+            <a th:href="@{/verify}">Public QR Verification</a>
+            <a th:href="@{/verify/nearby}">Nearby Instruments</a>
+        </div>
+        <div>
+            <h4>Contact</h4>
+            <p style="font-size:14px;margin:0 0 6px;">Department of Legal Metrology (Prototype)</p>
+            <p style="font-size:14px;margin:0;">support@measureguard.local</p>
+        </div>
+    </div>
+    <div class="footer-bottom">
+        &copy; 2026 MeasureGuard. Built with Spring Boot &amp; Thymeleaf.
+    </div>
+</footer>
+
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Instruments &amp; QR Management - MeasureGuard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<nav class="navbar">
+    <a class="navbar-brand" th:href="@{/admin/dashboard}">MeasureGuard | Admin</a>
+    <div class="navbar-actions">
+        <a class="btn btn-accent btn-sm" th:href="@{/admin/dashboard}">← Dashboard</a>
+    </div>
+</nav>
+
+<main class="container">
+    <section class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+            <h2 style="margin:0;">Instruments &amp; QR Code Management</h2>
+            <input type="text" id="instSearch" onkeyup="filterTable('instSearch','instTable')"
+                   placeholder="Search ID, serial, or shop..." style="max-width:260px;margin:0;">
+        </div>
+        <div class="table-wrap">
+            <table id="instTable">
+                <thead>
+                <tr>
+                    <th>Machine ID</th>
+                    <th>Shop</th>
+                    <th>Type / Brand</th>
+                    <th>Serial No.</th>
+                    <th>Status</th>
+                    <th>QR Sticker</th>
+                    <th>Verification</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="m : ${machines}">
+                    <td><strong th:text="${m.machineCode}"></strong></td>
+                    <td th:text="${m.shop.shopName + ' (' + m.shop.district + ')'}"></td>
+                    <td th:text="${m.machineType + ' — ' + m.manufacturer}"></td>
+                    <td th:text="${m.serialNumber}"></td>
+                    <td><span class="badge" th:text="${m.status}"></span></td>
+                    <td>
+                        <a class="btn btn-sm" th:href="@{/public/qr/machine/{code}(code=${m.machineCode})}" target="_blank">
+                            <i class="fa-solid fa-qrcode"></i> View QR
+                        </a>
+                    </td>
+                    <td>
+                        <a th:href="@{/verify/machine/{code}(code=${m.machineCode})}" target="_blank">Open Public Status →</a>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

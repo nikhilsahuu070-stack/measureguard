@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Access Denied - MeasureGuard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<nav class="navbar">
+    <a class="navbar-brand" th:href="@{/}"><i class="fa-solid fa-scale-balanced"></i> MeasureGuard</a>
+</nav>
+<main class="container-sm">
+    <div class="card" style="text-align:center;">
+        <i class="fa-solid fa-ban" style="font-size:44px;color:#b91c1c;margin-bottom:12px;"></i>
+        <h1>403 — Access Denied</h1>
+        <p style="color:var(--muted);">You do not have permission to access this section with your current account role.</p>
+        <div style="display:flex;gap:10px;justify-content:center;margin-top:18px;">
+            <a class="btn" th:href="@{/}">Go Home</a>
+            <a class="btn btn-secondary" th:href="@{/role-select}">Switch Role</a>
+        </div>
+    </div>
+</main>
+</body>
+</html>

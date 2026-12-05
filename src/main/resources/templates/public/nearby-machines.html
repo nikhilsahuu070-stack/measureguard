@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Public Instrument Directory - MeasureGuard</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<nav class="navbar">
+    <a class="navbar-brand" th:href="@{/}">MeasureGuard</a>
+    <div class="navbar-actions">
+        <a class="btn btn-accent btn-sm" th:href="@{/verify}">Search by ID / Cert</a>
+    </div>
+</nav>
+<div class="container">
+    <div class="card">
+        <h2>Verified &amp; Registered Instruments Nearby</h2>
+        <form th:action="@{/verify/nearby}" method="get" style="display:flex;gap:10px;max-width:420px;margin-bottom:14px;">
+            <input type="text" name="district" th:value="${district}" placeholder="Filter by district (e.g. Gotegaon)">
+            <button type="submit" class="btn">Filter</button>
+        </form>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                <tr>
+                    <th>Machine ID</th>
+                    <th>Shop Name</th>
+                    <th>District</th>
+                    <th>Type</th>
+                    <th>Status</th>
+                    <th>Trust Score</th>
+                    <th>Action</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="m : ${machines}">
+                    <td><strong th:text="${m.machineCode}"></strong></td>
+                    <td th:text="${m.shop.shopName}"></td>
+                    <td th:text="${m.shop.district}"></td>
+                    <td th:text="${m.machineType}"></td>
+                    <td><span class="badge" th:text="${m.status}"></span></td>
+                    <td th:text="${m.trustScore + '/100'}"></td>
+                    <td><a th:href="@{/verify/machine/{code}(code=${m.machineCode})}">Verify / Report</a></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+</body>
+</html>
